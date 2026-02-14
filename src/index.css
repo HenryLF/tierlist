@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+body {
+  @apply bg-cover bg-center bg-no-repeat;
+  @apply bg-[#808080] px-5
+}
+
+.interactible,
+.button {
+  @apply transition-transform hover:scale-110;
+}
+
+.button {
+  @apply p-1 m-1 border rounded whitespace-nowrap;
+}
+
+textarea {
+  resize: none;
+  @apply p-1;
+}
+
+input[type="number"] {
+  @apply w-15 text-right;
+}

@@ -1,0 +1,24 @@
+import { useState } from "react";
+import Settings from "./Settings";
+
+const modalMap = { settings: <Settings /> };
+
+export default function useModal() {
+  const [modalKey, setModal] = useState<keyof typeof modalMap | null>(null);
+  console.log(modalKey)
+  function Modal() {
+    if (!modalKey) return;
+    return (
+      <div
+        className="fixed top-0 left-0 h-screen w-screen backdrop-blur-xs flex justify-center"
+        onClick={(e) => {
+          if (e.currentTarget === e.target) setModal(null);
+        }}
+      >
+        {modalMap[modalKey]}
+      </div>
+    );
+  }
+
+  return { setModal, Modal };
+}
