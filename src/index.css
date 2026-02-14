@@ -2,7 +2,12 @@
 
 body {
   @apply bg-cover bg-center bg-no-repeat;
-  @apply bg-[#808080] px-5
+  @apply bg-[#afafaf];
+}
+
+#root {
+  @apply h-screen w-screen overflow-x-hidden;
+  @apply flex flex-col px-5;
 }
 
 .interactible,

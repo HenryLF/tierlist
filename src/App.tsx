@@ -7,7 +7,7 @@ import {
   useSettings,
   useTierListLabel,
 } from "./lib/dexieDB";
-import useCachedObjectURL from "./lib/ObjectURL";
+import useCachedObjectURL, { useObjectURL } from "./lib/ObjectURL";
 
 function App() {
   const listLabel = useTierListLabel();
@@ -18,12 +18,16 @@ function App() {
     [currentIndex, listLabel],
   );
   const { Modal, setModal } = useModal();
-  const { getURL } = useCachedObjectURL();
-  const url = getURL(settings?.backgroundImage);
+  const { revokeAll } = useCachedObjectURL();
+  const url = useObjectURL(settings?.backgroundImage);
   useEffect(() => {
     document.body.style.backgroundImage = `url(${url})`;
     document.body.style.color = settings?.fontColor ?? "#000";
   }, [url, settings?.fontColor]);
+
+  useEffect(() => {
+    revokeAll();
+  }, [currentIndex]);
 
   if (!listLabel || !settings) return;
   return (
@@ -50,6 +54,7 @@ function App() {
             className="button"
             onClick={async () => {
               const index = await createTierList();
+              console.log(index)
               setCurrentIndex(index);
             }}
           >
@@ -65,9 +70,14 @@ function App() {
             updateTierList(currentIndex, { name });
           }}
         />
-        <button className="button" onClick={() => setModal("settings")}>
-          Settings
-        </button>
+        <div>
+          <button className="button" onClick={() => setModal("settings")}>
+            Settings
+          </button>
+          <button className="button" onClick={() => setModal("about")}>
+            About
+          </button>
+        </div>
       </header>
       <TierList tierListIndex={currentIndex} />
       <Modal />

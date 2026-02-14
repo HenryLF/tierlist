@@ -1,11 +1,11 @@
 import { useState } from "react";
+import About from "./About";
 import Settings from "./Settings";
 
-const modalMap = { settings: <Settings /> };
+const modalMap = { settings: <Settings />, about: <About /> };
 
 export default function useModal() {
   const [modalKey, setModal] = useState<keyof typeof modalMap | null>(null);
-  console.log(modalKey)
   function Modal() {
     if (!modalKey) return;
     return (

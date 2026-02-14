@@ -1,4 +1,10 @@
-import { clearDatabase, updateSettings, useSettings } from "../lib/dexieDB";
+import {
+  clearDatabase,
+  exportDatabase,
+  importDatabase,
+  updateSettings,
+  useSettings,
+} from "../lib/dexieDB";
 import useFileInput from "../lib/useFileInput";
 
 interface SettingsProps {}
@@ -10,11 +16,22 @@ export default function Settings({}: SettingsProps) {
     updateSettings({ backgroundImage });
   }, "image/*");
 
+  const importData = useFileInput((files) => {
+    const data = files?.item(0);
+    importDatabase(data);
+  }, "application/json");
+
   if (!settings) return;
   return (
     <section className="m-auto flex flex-col items-center space-y-5 bg-white/60 p-5 rounded">
       <h1 className="text-2xl font-bold">Settings</h1>
       <div className="flex">
+        <button onClick={exportDatabase} className="button">
+          Export
+        </button>
+        <button onClick={importData} className="button">
+          Import
+        </button>
         <button
           onClick={() => {
             clearDatabase();
@@ -24,6 +41,8 @@ export default function Settings({}: SettingsProps) {
         >
           Clear Data
         </button>
+      </div>
+      <div className="flex">
         <button onClick={loadBackground} className="button">
           Change Background
         </button>

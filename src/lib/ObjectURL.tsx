@@ -2,7 +2,6 @@ import {
   createContext,
   use,
   useEffect,
-  useRef,
   useState,
   type PropsWithChildren,
 } from "react";
@@ -10,6 +9,7 @@ import {
 interface CachedObjectURLContextType {
   getURL(file: File | undefined | null): string | undefined;
   revokeURL(file: File | undefined | null): void;
+  revokeAll(): void;
 }
 
 const noProviderError = () =>
@@ -23,6 +23,7 @@ const cachedObjectURLContext = createContext<CachedObjectURLContextType>({
     return "";
   },
   revokeURL: noProviderError,
+  revokeAll: noProviderError,
 });
 
 export default function useCachedObjectURL() {
@@ -38,26 +39,29 @@ function getFileSignature({ name, type, lastModified }: File) {
   to manually revoke URL.
 */
 export function CacheObjectURLContext({ children }: PropsWithChildren) {
-  const map = useRef(new Map<string, string>());
+  const map = new Map<string, string>();
 
   const getURL = (file: File | undefined | null) => {
     if (!file) return;
     const signature = getFileSignature(file);
-    const cachedURL = map.current.get(signature);
+    const cachedURL = map.get(signature);
     if (cachedURL) return cachedURL;
     const objectURL = URL.createObjectURL(file);
-    map.current.set(signature, objectURL);
+    map.set(signature, objectURL);
     return objectURL;
   };
 
   const revokeURL = (file: File | undefined | null) => {
     if (!file) return;
     const signature = getFileSignature(file);
-    map.current.delete(signature);
+    map.delete(signature);
   };
 
+  const revokeAll = () => {
+    for (const [_, url] of map.entries()) URL.revokeObjectURL(url);
+  };
   return (
-    <cachedObjectURLContext.Provider value={{ getURL, revokeURL }}>
+    <cachedObjectURLContext.Provider value={{ getURL, revokeURL, revokeAll }}>
       {children}
     </cachedObjectURLContext.Provider>
   );
@@ -65,7 +69,7 @@ export function CacheObjectURLContext({ children }: PropsWithChildren) {
 
 /* 
   stand alone hook that create a stable object URL for the provided file
-  URL will be revoked when component unmounts
+  URL will be revoked on unmounts.
 */
 export function useObjectURL(file: File | null | undefined): string | null {
   const [fileURL, setFileURL] = useState<string | null>(null);

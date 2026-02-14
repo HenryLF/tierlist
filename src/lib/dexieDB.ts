@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable } from "dexie";
+import { exportDB, importInto } from "dexie-export-import";
 import { useLiveQuery } from "dexie-react-hooks";
-
+import { saveAs } from "file-saver";
 type Update<T> = Partial<Omit<T, "id">>;
 
 interface TierList {
@@ -104,8 +105,7 @@ db.on("populate", () =>
   }),
 );
 
-export const createTierList = (tierList?: Partial<Update<TierList>>) =>
-  db.tierLists.add({ ...defaultTierList, ...tierList });
+export const createTierList = () => db.tierLists.add(defaultTierList);
 
 export const createTier = (parent: number, tier?: Partial<Update<Tier>>) =>
   db.transaction("rw", [db.tierLists, db.tiers], async () => {
@@ -300,3 +300,13 @@ export const insertTier = async (key: number, targetPosition: number) =>
   });
 
 export const clearDatabase = () => db.delete();
+
+export const exportDatabase = async () => {
+  const blob = await exportDB(db);
+  saveAs(blob, `Tierlist - ${new Date()}.json`);
+};
+
+export const importDatabase = async (file: File | undefined | null) => {
+  if (!file) return;
+  await importInto(db, file, { overwriteValues: true });
+};

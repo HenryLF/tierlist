@@ -1,4 +1,6 @@
+import { saveAs } from "file-saver";
 import { useState } from "react";
+import captureIcon from "../assets/capture.svg";
 import {
   createItem,
   createTier,
@@ -9,6 +11,7 @@ import {
   useTierItem,
   useTierList,
 } from "../lib/dexieDB";
+import useObjectCapture from "../lib/useObjectCapture";
 import { BenchUI, ItemUI, TierUI } from "./TierListUI";
 interface TierListProps {
   tierListIndex: number;
@@ -17,6 +20,9 @@ interface TierListProps {
 export default function TierListGrid({ tierListIndex }: TierListProps) {
   const tierList = useTierList(tierListIndex);
   const [dragOver, setDragOver] = useState<number | null>(null);
+  const { nodeToCapture, takeCapture } = useObjectCapture((data) =>
+    saveAs(data, `${tierList?.name}.png`),
+  );
   if (!tierList)
     return (
       <div className="flex justify-center">
@@ -27,7 +33,7 @@ export default function TierListGrid({ tierListIndex }: TierListProps) {
     );
   return (
     <main
-      className="flex flex-col h-screen"
+      className="flex flex-col h-full"
       onPaste={async (e) => {
         for (let file of e.clipboardData.files) {
           if (file.type.startsWith("image/"))
@@ -47,10 +53,17 @@ export default function TierListGrid({ tierListIndex }: TierListProps) {
         }
       }}
     >
-      <section className="border-y flex flex-col space-y-2 p-2">
-        {tierList.tiers.map((tier, key) => (
-          <TierDnD tierIndex={tier} key={key} />
-        ))}
+      <section className="flex-1 overflow-y-scroll border-y flex flex-col">
+        <img
+          src={captureIcon}
+          onClick={takeCapture}
+          className="sticky self-end top-4 mr-5 interactible size-10"
+        />
+        <div className="flex flex-col space-y-2 p-2" ref={nodeToCapture}>
+          {tierList.tiers.map((tier, key) => (
+            <TierDnD tierIndex={tier} key={key} />
+          ))}
+        </div>
         <button
           className="button self-center"
           onClick={() => createTier(tierListIndex)}
@@ -59,7 +72,7 @@ export default function TierListGrid({ tierListIndex }: TierListProps) {
         </button>
       </section>
       <section
-        className=""
+        className="h-fit"
         onDragOver={(e) => {
           e.preventDefault();
           const itemId = parseInt(e.dataTransfer.getData("plain/text/itemId"));

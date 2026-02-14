@@ -1,5 +1,6 @@
-import { type PropsWithChildren } from "react";
+import { useState, type PropsWithChildren } from "react";
 import wasteBasket from "../assets/wasteBasket.svg";
+import wasteBasketOpen from "../assets/wasteBasketOpen.svg";
 import useCachedObjectURL from "../lib/ObjectURL";
 import {
   createItem,
@@ -34,25 +35,25 @@ export function TierUI({ tier, children: itemCards }: TierUIProps) {
         <div className="flex flex-1 w-1/2 space-x-2">
           <input
             type="color"
-            value={tier.color}
+            value={tier.color.slice(0, 7)}
             className="cursor-pointer border"
-            onChange={(e) => {
+            onChange={async (e) => {
               const color = e.currentTarget.value;
-              updateTier(tier.id, { color });
+              await updateTier(tier.id, { color });
             }}
           />
           <input
             type="color"
-            value={tier.textColor}
+            value={tier.textColor.slice(0, 7)}
             className="cursor-pointer border"
-            onChange={(e) => {
+            onChange={async (e) => {
               const textColor = e.currentTarget.value;
-              updateTier(tier.id, { textColor });
+              await updateTier(tier.id, { textColor });
             }}
           />
         </div>
       </div>
-      <div className="flex-5/6 flex space-x-2 px-2 overflow-x-scroll">
+      <div className="flex-5/6 flex items-center space-x-2 px-2 overflow-x-scroll">
         {itemCards}
       </div>
     </div>
@@ -67,11 +68,11 @@ export function ItemUI({ item }: ItemUIProps) {
   const settings = useSettings();
   const imageURL = getURL(item?.image);
   if (!item || !settings) return;
+  // console.log(item.)
   const { minItemSize, maxItemSize, idealItemSize } = settings;
   return (
     <div
-      className="border rounded p-2 relative aspect-square 
-    "
+      className="border rounded p-2 relative aspect-square"
       style={{
         width: `min(max(${idealItemSize}vw,${minItemSize}px),${maxItemSize}px)`,
         color: item.color,
@@ -86,18 +87,18 @@ export function ItemUI({ item }: ItemUIProps) {
         <textarea
           className="w-full h-fit text-center font-bold cursor-alias"
           value={item.name}
-          onChange={(e) => {
+          onChange={async (e) => {
             const name = e.currentTarget.value;
-            updateItem(item.id, { name });
+            await updateItem(item.id, { name });
           }}
         />
         <input
           type="color"
-          value={item.color}
-          className="size-2 absolute top-1 right-1 cursor-pointer"
-          onChange={(e) => {
+          value={item.color.slice(0, 7)}
+          className="size-3 absolute top-1 right-1 cursor-pointer"
+          onChange={async (e) => {
             const color = e.currentTarget.value;
-            updateItem(item.id, { color });
+            await updateItem(item.id, { color });
           }}
         />
       </div>
@@ -114,37 +115,44 @@ export function BenchUI({ children: benchItems, tierListIndex }: BenchUIProps) {
   if (!settings) return;
   const { minItemSize, maxItemSize, idealItemSize } = settings;
   return (
-    <div className={`flex space-x-2 p-2 `}>
-      <div className="flex flex-1 flex-wrap space-x-2 space-y-2 items-start w-fit">
+    <div
+      className="grid place-items-center p-5"
+      style={{ gridTemplateColumns: "5fr 1fr" }}
+    >
+      <div className="size-full flex flex-wrap space-x-2 space-y-2">
         {benchItems}
       </div>
       <div
-        className="aspect-square flex flex-col items-center"
+        className="flex flex-col items-center justify-center size-full"
         style={{
           width: `min(max(${idealItemSize}vw,${minItemSize}px),${maxItemSize}px)`,
         }}
       >
-        <WasteBasket />
         <button onClick={() => createItem(tierListIndex)} className=" button">
           Create Item
         </button>
+        <WasteBasket />
       </div>
     </div>
   );
 }
 
 function WasteBasket() {
+  const [dragOver, setDragOver] = useState(false);
   return (
     <img
       draggable={false}
-      src={wasteBasket}
-      className="select-none"
+      src={dragOver ? wasteBasketOpen : wasteBasket}
+      className="select-none w-1/2"
       onDragStart={(e) => e.preventDefault()}
       onDragOver={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        setDragOver(true);
       }}
+      onDragLeave={() => setDragOver(false)}
       onDrop={(e) => {
+        setDragOver(false);
         e.stopPropagation();
         const itemId = parseInt(e.dataTransfer.getData("plain/text/itemId"));
         if (!isNaN(itemId)) {
