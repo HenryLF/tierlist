@@ -12,6 +12,7 @@ import {
   type Tier,
   type TierItem,
 } from "../lib/dexieDB";
+import PopOver from "./PopOver";
 
 interface TierUIProps extends PropsWithChildren {
   tier: Tier | undefined;
@@ -24,36 +25,37 @@ export function TierUI({ tier, children: itemCards }: TierUIProps) {
       style={{ background: tier.color, color: tier.textColor }}
     >
       <div className="flex-1/6 flex flex-col items-center border-r">
-        <textarea
-          className="w-full flex-1 text-center font-bold cursor-move"
+        <input
+          type="text"
+          className="w-full flex-1 text-center font-bold cursor-move text-2xl"
           value={tier.name}
           onChange={(e) => {
             const name = e.currentTarget.value;
             updateTier(tier.id, { name });
           }}
         />
-        <div className="flex flex-1 w-1/2 space-x-2">
+        <div className="flex flex-1 space-x-2">
           <input
             type="color"
             value={tier.color.slice(0, 7)}
-            className="cursor-pointer border"
             onChange={async (e) => {
               const color = e.currentTarget.value;
               await updateTier(tier.id, { color });
             }}
+            className="size-10"
           />
           <input
             type="color"
             value={tier.textColor.slice(0, 7)}
-            className="cursor-pointer border"
             onChange={async (e) => {
               const textColor = e.currentTarget.value;
               await updateTier(tier.id, { textColor });
             }}
+            className="size-10"
           />
         </div>
       </div>
-      <div className="flex-5/6 flex items-center space-x-2 px-2 overflow-x-scroll">
+      <div className="flex-5/6 flex items-center space-x-2 px-2 overflow-x-auto">
         {itemCards}
       </div>
     </div>
@@ -68,7 +70,6 @@ export function ItemUI({ item }: ItemUIProps) {
   const settings = useSettings();
   const imageURL = getURL(item?.image);
   if (!item || !settings) return;
-  // console.log(item.)
   const { minItemSize, maxItemSize, idealItemSize } = settings;
   return (
     <div
@@ -76,6 +77,7 @@ export function ItemUI({ item }: ItemUIProps) {
       style={{
         width: `min(max(${idealItemSize}vw,${minItemSize}px),${maxItemSize}px)`,
         color: item.color,
+        fontSize: item.fontSize,
       }}
     >
       <div
@@ -85,22 +87,38 @@ export function ItemUI({ item }: ItemUIProps) {
         }}
       >
         <textarea
-          className="w-full h-fit text-center font-bold cursor-alias"
+          className="w-full h-fit my-auto text-center font-bold cursor-alias overflow-hiddenu"
           value={item.name}
           onChange={async (e) => {
             const name = e.currentTarget.value;
             await updateItem(item.id, { name });
           }}
         />
-        <input
-          type="color"
-          value={item.color.slice(0, 7)}
-          className="size-3 absolute top-1 right-1 cursor-pointer"
-          onChange={async (e) => {
-            const color = e.currentTarget.value;
-            await updateItem(item.id, { color });
-          }}
-        />
+        <PopOver
+          className="absolute top-1 right-1 rounded"
+          containerClassName="flex flex-col items-end right-0"
+          logoClassName="w-10"
+          style={{ backgroundColor: "#ffffff80" }}
+        >
+          <input
+            type="color"
+            value={item.color.slice(0, 7)}
+            className="w-full aspect-square"
+            onChange={async (e) => {
+              const color = e.currentTarget.value;
+              await updateItem(item.id, { color });
+            }}
+          />
+          <input
+            type="number"
+            value={item.fontSize}
+            className="w-full! text-base!"
+            onChange={async (e) => {
+              const fontSize = e.currentTarget.valueAsNumber;
+              await updateItem(item.id, { fontSize });
+            }}
+          />
+        </PopOver>
       </div>
     </div>
   );

@@ -53,7 +53,7 @@ export default function TierListGrid({ tierListIndex }: TierListProps) {
         }
       }}
     >
-      <section className="flex-1 overflow-y-scroll border-y flex flex-col">
+      <section className="flex-1 overflow-y-auto border-y flex flex-col">
         <img
           src={captureIcon}
           onClick={takeCapture}

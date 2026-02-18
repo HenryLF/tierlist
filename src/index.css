@@ -10,6 +10,12 @@ body {
   @apply flex flex-col px-5;
 }
 
+* {
+  scrollbar-width: thin;
+  /* scroll-snap-type: mandatory; */
+  scrollbar-gutter: 20;
+}
+
 .interactible,
 .button {
   @apply transition-transform hover:scale-110;
@@ -26,4 +32,8 @@ textarea {
 
 input[type="number"] {
   @apply w-15 text-right;
+}
+
+input[type="color"] {
+  @apply cursor-pointer aspect-square;
 }

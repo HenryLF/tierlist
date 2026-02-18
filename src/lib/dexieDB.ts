@@ -41,11 +41,13 @@ export interface TierItem {
   name: string;
   image?: File | null | undefined;
   color: string;
+  fontSize: number;
 }
 
 const defaultTierItem = {
   name: "",
   color: "#000",
+  fontSize: 16,
 } satisfies Omit<TierItem, "id" | "parent">;
 
 export interface Settings {
